@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoloPriceKit — Free Pricing Calculators for Freelancers &amp; Solo Services</title>
+  <meta name="description" content="Calculate your minimum freelance hourly rate, build fixed project quotes with 3-tier pricing, and check how much client loss a rate increase can absorb. Free, instant, zero signup." />
+  <meta name="theme-color" content="#145A43" />
+
+  <!-- Open Graph / Social Preview -->
+  <!-- TODO: Replace brand name/URLs if a different domain is registered -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SoloPriceKit" />
+  <meta property="og:title" content="SoloPriceKit — Freelance Rate &amp; Project Quote Calculators" />
+  <meta property="og:description" content="Free interactive pricing tools for freelancers and solo service businesses: minimum rate calculator, 3-tier project quote builder, and break-even rate-increase planner." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SoloPriceKit — Freelance Rate &amp; Project Quote Calculators" />
+  <meta name="twitter:description" content="Know your floor rate, quote projects with confidence, and plan rate increases without guesswork." />
+
+  <!-- Minimal inline SVG favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23145A43'/%3E%3Cpath d='M9 21l4-4 3 3 7-8' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --surface-muted: #f0f2ee;
+      --border: #dfe4dd;
+      --border-strong: #c8d0c6;
+      --ink: #131b18;
+      --ink-secondary: #4e5d56;
+      --ink-muted: #6c7a73;
+      --accent: #145a43;
+      --accent-hover: #0e4533;
+      --accent-soft: #e8f3ee;
+      --accent-border: #bdd9cd;
+      --seg-takehome: #145a43;
+      --seg-tax: #2d6a87;
+      --seg-overhead: #c4843a;
+      --warn-bg: #fdf6ec;
+      --warn-ink: #8a5614;
+      --shadow-sm: 0 1px 2px rgba(19, 27, 24, 0.04);
+      --shadow-md: 0 8px 24px rgba(19, 27, 24, 0.06);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --max-w: 1080px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 247, 245, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .header-nav a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .header-nav a:hover {
+      color: var(--accent);
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent) !important;
+      border: 1px solid var(--accent-border);
+      font-weight: 600 !important;
+    }
+
+    .header-cta:hover {
+      background: #dcece5;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-copy {
+      max-width: 660px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 1.02rem;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .trust-pill {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-weight: 500;
+    }
+
+    /* App Shell & Tabs */
+    .tool-shell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      margin-bottom: 48px;
+    }
+
+    .tool-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-num {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .tab-btn[aria-selected="true"] .tab-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .save-status {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .reset-link {
+      appearance: none;
+      border: none;
+      background: none;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .reset-link:hover {
+      color: var(--ink);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Two-column calculator grid */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .panel-heading {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-sub {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Inputs */
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .input-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .prefix, .suffix {
+      position: absolute;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .prefix { left: 12px; }
+    .suffix { right: 12px; }
+
+    input[type="number"],
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input.has-prefix { padding-left: 26px; }
+    input.has-suffix { padding-right: 30px; }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(20, 90, 67, 0.12);
+    }
+
+    .helper {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      background: #d8ebe3;
+    }
+
+    /* Outputs */
+    .results-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-metric {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+      margin-bottom: 2px;
+    }
+
+    .metric-value-lg {
+      font-size: clamp(2rem, 4vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-left: 2px;
+    }
+
+    .secondary-badge {
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: right;
+    }
+
+    .secondary-badge .val {
+      font-size: 1.35rem;
+      font-weight: 750;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .secondary-badge .cap {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .kpi-card .k-label {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .kpi-card .k-val {
+      font-size: 1.12rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .kpi-card .k-sub {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Breakdown Bar */
+    .breakdown-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .breakdown-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .stacked-bar {
+      height: 18px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-muted);
+      gap: 2px;
+    }
+
+    .bar-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+      min-width: 0;
+    }
+
+    .seg-takehome { background: var(--seg-takehome); }
+    .seg-tax { background: var(--seg-tax); }
+    .seg-overhead { background: var(--seg-overhead); }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-item .l-name {
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+    }
+
+    .legend-item .l-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .callout-note {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .callout-warn {
+      font-size: 0.82rem;
+      color: var(--warn-ink);
+      background: var(--warn-bg);
+      border-left: 3px solid #c4843a;
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      display: none;
+    }
+
+    .callout-warn.visible {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 7px 12px;
+    }
+
+    .inline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* 3-Tier Pricing Cards */
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tier-card {
+      appearance: none;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    }
+
+    .tier-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .tier-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 12px rgba(20, 90, 67, 0.08);
+    }
+
+    .tier-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tier-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .tier-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tier-price {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .tier-mult {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .tier-desc {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .summary-preview {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--ink-secondary);
+      white-space: pre-wrap;
+      line-height: 1.45;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    /* Rate Increase Visual */
+    .hours-track {
+      height: 16px;
+      width: 100%;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-top: 8px;
+    }
+
+    .hours-needed-bar {
+      background: var(--accent);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .hours-freed-bar {
+      background: #9ec9b8;
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    /* Sections below app */
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .monetization-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.32rem;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.94rem;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .newsletter-msg {
+      display: none;
+      font-size: 0.85rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .newsletter-msg.visible {
+      display: block;
+    }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+    }
+
+    .check-icon {
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+      line-height: 1.3;
+    }
+
+    .price-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .pack-price {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pack-price span {
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 4px;
+    }
+
+    /* FAQ */
+    .faq-header {
+      margin-bottom: 16px;
+    }
+
+    .faq-header h2 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .faq-header p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.94rem;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      transition: border-color 0.15s ease;
+    }
+
+    details.faq-item[open] {
+      border-color: var(--accent-border);
+    }
+
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--accent);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    details.faq-item[open] summary::after {
+      content: "−";
+    }
+
+    .faq-body {
+      padding: 0 18px 16px;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-disclaimer {
+      max-width: 580px;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .calc-grid,
+      .monetization-grid {
+        grid-template-columns: 1fr;
+      }
+      .checklist {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-nav a:not(.header-cta) {
+        display: none;
+      }
+      .tab-panel {
+        padding: 16px;
+      }
+      .input-row-2,
+      .kpi-grid,
+      .tiers-grid,
+      .legend {
+        grid-template-columns: 1fr;
+      }
+      .newsletter-form {
+        flex-direction: column;
+      }
+      .secondary-badge {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="SoloPriceKit Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 17l5-5 4 4 7-8" />
+          </svg>
+        </span>
+        <span data-brand-name>SoloPriceKit</span>
+      </a>
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#calculators">Calculators</a>
+        <a href="#faq">FAQ</a>
+        <a href="#starter-pack" class="header-cta">Starter Pack</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Free Pricing Toolkit for Solo Businesses</div>
+        <h1>Stop undercharging. Run the math in 30 seconds.</h1>
+        <p>Three practical calculators for freelancers, consultants, and solo service pros. Adjust any input — every figure updates live and saves automatically in your browser.</p>
+      </div>
+      <div class="trust-strip" aria-label="Highlights">
+        <span class="trust-pill">100% Free &amp; Private</span>
+        <span class="trust-pill">Zero Signup Needed</span>
+        <span class="trust-pill">Auto-Saved Locally</span>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CALCULATORS -->
+    <section id="calculators" class="tool-shell" aria-label="Pricing Calculators">
+      <div class="tool-toolbar">
+        <div class="tabs" role="tablist" aria-label="Calculator tools">
+          <button class="tab-btn" role="tab" id="tab-rate" aria-controls="panel-rate" aria-selected="true" data-tab="rate">
+            <span class="tab-num">1</span> Minimum Rate
+          </button>
+          <button class="tab-btn" role="tab" id="tab-quote" aria-controls="panel-quote" aria-selected="false" data-tab="quote">
+            <span class="tab-num">2</span> Project Quote Builder
+          </button>
+          <button class="tab-btn" role="tab" id="tab-increase" aria-controls="panel-increase" aria-selected="false" data-tab="increase">
+            <span class="tab-num">3</span> Rate-Increase Calculator
+          </button>
+        </div>
+        <div class="toolbar-actions">
+          <span class="save-status" id="save-status">Saved locally</span>
+          <button type="button" class="reset-link" id="reset-btn">Reset Defaults</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: MINIMUM RATE CALCULATOR -->
+      <div class="tab-panel active" id="panel-rate" role="tabpanel" aria-labelledby="tab-rate">
+        <div class="calc-grid">
+          <div>
+            <h2 class="panel-heading">Your Income &amp; Schedule</h2>
+            <p class="panel-sub">Work backwards from what you actually want to keep after taxes and overhead.</p>
+
+            <div class="input-stack">
+              <div class="field">
+                <label for="rate-takehome">Target Annual Take-Home Pay</label>
+                <div class="input-wrap">
+                  <span class="prefix">$</span>
+                  <input id="rate-takehome" class="has-prefix" type="number" min="0" step="1000" inputmode="decimal" />
+                </div>
+              </div>
+
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="rate-tax">Estimated Tax Rate</label>
+                  <div class="input-wrap">
+                    <input id="rate-tax" class="has-suffix" type="number" min="0" max="60" step="1" inputmode="decimal" />
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="helper">Federal, state &amp; self-employment tax on net profit.</span>
+                </div>
+
+                <div class="field">
+                  <label for="rate-overhead">Annual Overhead</label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input id="rate-overhead" class="has-prefix" type="number" min="0" step="500" inputmode="decimal" />
+                  </div>
+                  <span class="helper">Software, insurance, gear, accounting, marketing.</span>
+                </div>
+              </div>
+
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="rate-weeks">Working Weeks / Year</label>
+                  <div class="input-wrap">
+                    <input id="rate-weeks" type="number" min="1" max="52" step="1" inputmode="numeric" />
+                  </div>
+                  <span class="helper">48 leaves 4 weeks for vacation &amp; sick days.</span>
+                </div>
+
+                <div class="field">
+                  <label for="rate-hours">Billable Hours / Week</label>
+                  <div class="input-wrap">
+                    <input id="rate-hours" type="number" min="1" max="60" step="1" inputmode="decimal" />
+                  </div>
+                  <span class="helper">Why not 40? Sales, proposals, admin, and invoicing usually eat 10–15 hrs/wk.</span>
+                </div>
+              </div>
+
+              <div class="callout-warn" id="rate-warn" role="alert"></div>
+            </div>
+          </div>
+
+          <div class="results-box" aria-live="polite">
+            <div class="hero-metric">
+              <div>
+                <div class="metric-label">Minimum Hourly Rate</div>
+                <div class="metric-value-lg" id="out-min-rate">$0<span class="metric-unit">/hr</span></div>
+              </div>
+              <div class="secondary-badge">
+                <div class="cap">Recommended Target (+20%)</div>
+                <div class="val" id="out-target-rate">$0/hr</div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="k-label">Day Rate (7 hrs)</div>
+                <div class="k-val" id="out-day-rate">$0</div>
+                <div class="k-sub">At target rate</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label">Gross Revenue Needed</div>
+                <div class="k-val" id="out-gross-rev">$0</div>
+                <div class="k-sub" id="out-billable-yr">0 billable hrs/yr</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label">Tax Set-Aside</div>
+                <div class="k-val" id="out-tax-per-1000">$0</div>
+                <div class="k-sub">Per $1,000 earned</div>
+              </div>
+            </div>
+
+            <div class="breakdown-wrap">
+              <div class="breakdown-title">
+                <span>Where Each Gross Dollar Goes</span>
+                <span class="helper" id="out-eff-tax-label">0% effective on gross</span>
+              </div>
+              <div class="stacked-bar" role="img" aria-label="Revenue breakdown bar showing take-home pay, taxes, and overhead">
+                <div class="bar-seg seg-takehome" id="bar-takehome" style="width: 68%"></div>
+                <div class="bar-seg seg-tax" id="bar-tax" style="width: 22%"></div>
+                <div class="bar-seg seg-overhead" id="bar-overhead" style="width: 10%"></div>
+              </div>
+              <div class="legend">
+                <div class="legend-item">
+                  <span class="dot seg-takehome"></span>
+                  <div>
+                    <div class="l-name">Take-Home</div>
+                    <div class="l-val" id="leg-takehome">$0 (0%)</div>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="dot seg-tax"></span>
+                  <div>
+                    <div class="l-name">Est. Taxes</div>
+                    <div class="l-val" id="leg-tax">$0 (0%)</div>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="dot seg-overhead"></span>
+                  <div>
+                    <div class="l-name">Overhead</div>
+                    <div class="l-val" id="leg-overhead">$0 (0%)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="inline-actions">
+              <span class="helper">Pricing below your minimum rate funds the project out of your own pocket.</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="jump-to-quote-btn">Build a Quote with Target Rate &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PROJECT QUOTE BUILDER -->
+      <div class="tab-panel" id="panel-quote" role="tabpanel" aria-labelledby="tab-quote">
+        <div class="calc-grid">
+          <div>
+            <h2 class="panel-heading">Scope &amp; Buffer Inputs</h2>
+            <p class="panel-sub">Turn estimated hours into a protected fixed-fee quote with 3 anchored options.</p>
+
+            <div class="input-stack">
+              <div class="field">
+                <label for="quote-title">Project Name (for summary)</label>
+                <input id="quote-title" type="text" placeholder="e.g. Website Redesign & Copy Refresh" />
+              </div>
+
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="quote-hours">Estimated Hours</label>
+                  <div class="input-wrap">
+                    <input id="quote-hours" type="number" min="0.5" step="1" inputmode="decimal" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="quote-rate">Hourly Rate</label>
+                  <div class="input-wrap">
+                    <span class="prefix">$</span>
+                    <input id="quote-rate" class="has-prefix" type="number" min="0" step="5" inputmode="decimal" />
+                  </div>
+                  <div class="quick-pills">
+                    <button type="button" class="chip-btn" id="use-min-rate-btn">Use Minimum Rate</button>
+                    <button type="button" class="chip-btn" id="use-target-rate-btn">Use Target Rate</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="quote-expenses">Direct Project Expenses / Materials</label>
+                <div class="input-wrap">
+                  <span class="prefix">$</span>
+                  <input id="quote-expenses" class="has-prefix" type="number" min="0" step="25" inputmode="decimal" />
+                </div>
+                <span class="helper">Stock assets, fonts, subcontractor costs, printing, travel, or software licenses.</span>
+              </div>
+
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="quote-buffer">Scope-Creep / Revision Buffer</label>
+                  <div class="input-wrap">
+                    <input id="quote-buffer" class="has-suffix" type="number" min="0" max="100" step="5" inputmode="decimal" />
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="helper">Protects margin on calls &amp; feedback rounds.</span>
+                </div>
+
+                <div class="field">
+                  <label for="quote-rush">Optional Rush Fee</label>
+                  <div class="input-wrap">
+                    <input id="quote-rush" class="has-suffix" type="number" min="0" max="100" step="5" inputmode="decimal" />
+                    <span class="suffix">%</span>
+                  </div>
+                  <span class="helper">Leave 0% for standard turnaround.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-box" aria-live="polite">
+            <div class="hero-metric">
+              <div>
+                <div class="metric-label">Recommended Fixed Quote</div>
+                <div class="metric-value-lg" id="out-quote-total">$0</div>
+              </div>
+              <div class="secondary-badge">
+                <div class="cap">Suggested 50/50 Terms</div>
+                <div class="val" id="out-quote-deposit">$0</div>
+                <div class="cap" id="out-quote-balance">Deposit / $0 final balance</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="metric-label" style="margin-bottom: 8px;">3-Tier Anchored Pricing Cards <span style="text-transform:none;font-weight:500;letter-spacing:0;">(click to feature in summary)</span></div>
+              <div class="tiers-grid">
+                <button type="button" class="tier-card" data-tier="essential" id="tier-essential">
+                  <div class="tier-head">
+                    <span class="tier-name">Essential</span>
+                    <span class="tier-mult">0.8&times;</span>
+                  </div>
+                  <div class="tier-price" id="out-tier-essential">$0</div>
+                  <div class="tier-desc">Stripped core scope, 1 revision round, standard pace.</div>
+                </button>
+
+                <button type="button" class="tier-card selected" data-tier="standard" id="tier-standard">
+                  <div class="tier-head">
+                    <span class="tier-name">Standard</span>
+                    <span class="tier-badge">Best fit</span>
+                  </div>
+                  <div class="tier-price" id="out-tier-standard">$0</div>
+                  <div class="tier-desc">Full recommended scope, 2 revision rounds, 1.0&times; baseline.</div>
+                </button>
+
+                <button type="button" class="tier-card" data-tier="priority" id="tier-priority">
+                  <div class="tier-head">
+                    <span class="tier-name">Priority</span>
+                    <span class="tier-mult">1.35&times;</span>
+                  </div>
+                  <div class="tier-price" id="out-tier-priority">$0</div>
+                  <div class="tier-desc">Rush lane, extra revision round &amp; priority comms.</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="inline-actions" style="margin-bottom: 8px;">
+                <span class="metric-label" style="margin:0;">Client-Ready Summary</span>
+                <button type="button" class="btn btn-primary btn-sm" id="copy-summary-btn">Copy Client-Ready Summary</button>
+              </div>
+              <div class="summary-preview" id="quote-summary-preview"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: RATE-INCREASE CALCULATOR -->
+      <div class="tab-panel" id="panel-increase" role="tabpanel" aria-labelledby="tab-increase">
+        <div class="calc-grid">
+          <div>
+            <h2 class="panel-heading">Test a Rate Increase</h2>
+            <p class="panel-sub">See how much upside you gain — and how many clients you could lose and still break even.</p>
+
+            <div class="input-stack">
+              <div class="field">
+                <label for="inc-rate">Current Hourly Rate</label>
+                <div class="input-wrap">
+                  <span class="prefix">$</span>
+                  <input id="inc-rate" class="has-prefix" type="number" min="1" step="5" inputmode="decimal" />
+                </div>
+              </div>
+
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="inc-hours">Current Monthly Billable Hours</label>
+                  <div class="input-wrap">
+                    <input id="inc-hours" type="number" min="1" max="250" step="5" inputmode="decimal" />
+                  </div>
+                  <span class="helper">Typical solo range: 70–120 hrs/month.</span>
+                </div>
+
+                <div class="field">
+                  <label for="inc-pct">Proposed Rate Increase</label>
+                  <div class="input-wrap">
+                    <input id="inc-pct" class="has-suffix" type="number" min="1" max="200" step="1" inputmode="decimal" />
+                    <span class="suffix">%</span>
+                  </div>
+                  <div class="quick-pills">
+                    <button type="button" class="chip-btn" data-inc-preset="10">+10%</button>
+                    <button type="button" class="chip-btn" data-inc-preset="15">+15%</button>
+                    <button type="button" class="chip-btn" data-inc-preset="25">+25%</button>
+                    <button type="button" class="chip-btn" data-inc-preset="35">+35%</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="callout-note" id="inc-insight">
+                Raising your rate creates built-in downside protection. Fewer clients at a higher rate often beats overbooking at a low one.
+              </div>
+            </div>
+          </div>
+
+          <div class="results-box" aria-live="polite">
+            <div class="hero-metric">
+              <div>
+                <div class="metric-label">New Hourly Rate</div>
+                <div class="metric-value-lg" id="out-inc-new-rate">$0<span class="metric-unit">/hr</span></div>
+              </div>
+              <div class="secondary-badge">
+                <div class="cap">Extra Annual Income</div>
+                <div class="val" id="out-inc-extra-yr">+$0</div>
+                <div class="cap">At same billable hours</div>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="k-label">Break-Even Client Loss</div>
+                <div class="k-val" id="out-inc-breakeven">0%</div>
+                <div class="k-sub">Max hours/clients lost</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label">Hours Freed Up</div>
+                <div class="k-val" id="out-inc-freed-mo">0 hrs/mo</div>
+                <div class="k-sub" id="out-inc-freed-yr">0 hrs freed per year</div>
+              </div>
+              <div class="kpi-card">
+                <div class="k-label">Annual Revenue</div>
+                <div class="k-val" id="out-inc-new-yr">$0</div>
+                <div class="k-sub" id="out-inc-cur-yr">Up from $0/yr</div>
+              </div>
+            </div>
+
+            <div class="breakdown-wrap">
+              <div class="breakdown-title">
+                <span>Monthly Hours Needed to Match Current Revenue</span>
+                <span class="helper" id="out-inc-hours-ratio">0 of 0 hrs</span>
+              </div>
+              <div class="hours-track" role="img" aria-label="Comparison of hours needed at new rate versus hours freed up">
+                <div class="hours-needed-bar" id="bar-hours-needed" style="width: 83%"></div>
+                <div class="hours-freed-bar" id="bar-hours-freed" style="width: 17%"></div>
+              </div>
+              <div class="legend" style="grid-template-columns: 1fr 1fr;">
+                <div class="legend-item">
+                  <span class="dot" style="background: var(--accent);"></span>
+                  <div>
+                    <div class="l-name">Required for Same Income</div>
+                    <div class="l-val" id="leg-hours-needed">0 hrs/mo</div>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="dot" style="background: #9ec9b8;"></span>
+                  <div>
+                    <div class="l-name">Cushion / Time Freed Up</div>
+                    <div class="l-val" id="leg-hours-freed">0 hrs/mo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONVERSION & MONETIZATION -->
+    <section class="section monetization-grid" aria-label="Newsletter and Starter Pack">
+      <div class="card">
+        <span class="card-tag">Free Weekly Dispatch</span>
+        <h2>Get 1 free pricing teardown &amp; template each week</h2>
+        <p>Short, practical notes for solo service owners: real quote structures, scope-protection clauses, and scripts for saying your price without apologizing.</p>
+
+        <!-- TODO: Replace with Beehiiv/Substack form action -->
+        <form class="newsletter-form" id="newsletter-form" action="#" method="post" novalidate>
+          <input type="email" id="newsletter-email" placeholder="you@domain.com" aria-label="Email address" required />
+          <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Send It Free</button>
+        </form>
+        <div class="newsletter-msg" id="newsletter-msg" role="status"></div>
+        <span class="helper">Zero spam. Unsubscribe in one click whenever you want.</span>
+      </div>
+
+      <div class="card" id="starter-pack">
+        <span class="card-tag">Coming Soon &middot; Toolkit</span>
+        <h2><span data-brand-name>SoloPriceKit</span> Starter Pack</h2>
+        <p>Skip the blank-page anxiety on your next proposal, rate bump, or overdue invoice. Ready-to-customize files built for solo consultants and creatives.</p>
+
+        <ul class="checklist">
+          <li><span class="check-icon">&#10003;</span><span>Scope-of-Work Template</span></li>
+          <li><span class="check-icon">&#10003;</span><span>Client Rate-Increase Email Scripts</span></li>
+          <li><span class="check-icon">&#10003;</span><span>Project Quote Spreadsheet</span></li>
+          <li><span class="check-icon">&#10003;</span><span>Late-Invoice Follow-Up Pack</span></li>
+        </ul>
+
+        <div class="price-row">
+          <div class="pack-price">$19<span>one-time</span></div>
+          <!-- TODO: Replace with Gumroad/Lemon Squeezy link -->
+          <button type="button" class="btn btn-primary" id="starter-pack-btn" disabled aria-disabled="true">Checkout Opening Soon</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section" aria-label="Frequently Asked Questions">
+      <div class="faq-header">
+        <h2>Common Pricing Questions</h2>
+        <p>Quick answers behind the formulas in the calculators above.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Why does the minimum rate calculator default to 25 billable hours instead of 40?</summary>
+          <div class="faq-body">
+            Solo operators spend a significant share of the workweek on non-billable essentials: discovery calls, writing proposals, answering emails, bookkeeping, and marketing. Assuming 40 billable hours per week forces you to work 50–60 total hours just to hit your target income. Using 20–28 billable hours builds a realistic solo schedule.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>How is the tax set-aside calculated?</summary>
+          <div class="faq-body">
+            Your deductible business overhead is subtracted before taxes, so the calculator backs out the pre-tax profit needed to hit your take-home target: <code>Target Take-Home &divide; (1 &minus; Tax Rate)</code>, then adds overhead on top for total gross revenue. The "Per $1,000 earned" metric converts those estimated taxes into a simple transfer ratio for each paid invoice.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Why include 3-tier anchored pricing in my client quote?</summary>
+          <div class="faq-body">
+            A single price forces a yes-or-no decision. Presenting Essential (0.8&times;), Standard (1.0&times;), and Priority (1.35&times;) shifts the client's question from "Should I hire you?" to "Which level fits my timeline and budget?" — protecting your margin without cutting your core rate.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>Is my financial data sent to a server?</summary>
+          <div class="faq-body">
+            No. Every calculation runs completely in your browser with zero external API calls. Your inputs are saved only in your browser's local storage so they stay ready when you return, and you can wipe them anytime with "Reset Defaults."
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-disclaimer">
+        &copy; <span id="footer-year">2027</span> <strong data-brand-name>SoloPriceKit</strong>. For planning and estimation only — not tax, accounting, or legal advice.
+      </div>
+      <div>Built for freelancers &amp; solo service businesses.</div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================
+     *  BRAND & SITE CONFIG — Swap values here in seconds
+     * =========================================================
+     */
+    const SITE_CONFIG = {
+      brandName: "SoloPriceKit",
+      storageKey: "solopricekit_state_v1",
+      starterPackPrice: 19,
+      // TODO: Replace with Beehiiv/Substack form action URL when live
+      newsletterActionUrl: "",
+      // TODO: Replace with Gumroad/Lemon Squeezy checkout URL when live
+      checkoutUrl: "",
+      checkoutLabelLive: "Get Starter Pack — $19",
+      checkoutLabelPending: "Checkout Opening Soon"
+    };
+
+    const DEFAULTS = {
+      activeTab: "rate",
+      // Tab 1
+      takeHome: 85000,
+      taxRate: 25,
+      overhead: 12000,
+      workWeeks: 48,
+      billableHours: 25,
+      // Tab 2
+      projectTitle: "Website Strategy & Refresh",
+      quoteHours: 24,
+      quoteRate: 125,
+      quoteExpenses: 250,
+      quoteBuffer: 20,
+      quoteRush: 0,
+      selectedTier: "standard",
+      // Tab 3
+      incRate: 85,
+      incHours: 90,
+      incPct: 20
+    };
+
+    let state = { ...DEFAULTS };
+    let computedRates = { minRate: 0, targetRate: 0 };
+
+    const $ = (id) => document.getElementById(id);
+
+    const fmtCurrency = (val, decimals = 0) => {
+      if (!Number.isFinite(val)) return "$0";
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(val);
+    };
+
+    const numVal = (id, fallback = 0) => {
+      const el = $(id);
+      if (!el) return fallback;
+      const n = parseFloat(el.value);
+      return Number.isFinite(n) ? n : fallback;
+    };
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(SITE_CONFIG.storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            state = { ...DEFAULTS, ...parsed };
+          }
+        }
+      } catch (err) {
+        // Ignore storage errors (private mode / restricted iframe)
+      }
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(SITE_CONFIG.storageKey, JSON.stringify(state));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function applyBrandConfig() {
+      document.querySelectorAll("[data-brand-name]").forEach((el) => {
+        el.textContent = SITE_CONFIG.brandName;
+      });
+      const yearEl = $("footer-year");
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      const packBtn = $("starter-pack-btn");
+      if (packBtn) {
+        if (SITE_CONFIG.checkoutUrl) {
+          packBtn.disabled = false;
+          packBtn.removeAttribute("aria-disabled");
+          packBtn.textContent = SITE_CONFIG.checkoutLabelLive;
+          packBtn.addEventListener("click", () => {
+            window.open(SITE_CONFIG.checkoutUrl, "_blank", "noopener,noreferrer");
+          });
+        } else {
+          packBtn.disabled = true;
+          packBtn.setAttribute("aria-disabled", "true");
+          packBtn.textContent = SITE_CONFIG.checkoutLabelPending;
+        }
+      }
+    }
+
+    function syncInputsFromState() {
+      $("rate-takehome").value = state.takeHome;
+      $("rate-tax").value = state.taxRate;
+      $("rate-overhead").value = state.overhead;
+      $("rate-weeks").value = state.workWeeks;
+      $("rate-hours").value = state.billableHours;
+
+      $("quote-title").value = state.projectTitle;
+      $("quote-hours").value = state.quoteHours;
+      $("quote-rate").value = state.quoteRate;
+      $("quote-expenses").value = state.quoteExpenses;
+      $("quote-buffer").value = state.quoteBuffer;
+      $("quote-rush").value = state.quoteRush;
+
+      $("inc-rate").value = state.incRate;
+      $("inc-hours").value = state.incHours;
+      $("inc-pct").value = state.incPct;
+
+      setActiveTier(state.selectedTier || "standard", false);
+      switchTab(state.activeTab || "rate", false);
+    }
+
+    function switchTab(tabId, shouldSave = true) {
+      const valid = ["rate", "quote", "increase"].includes(tabId) ? tabId : "rate";
+      state.activeTab = valid;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === valid;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "panel-" + valid);
+      });
+
+      if (shouldSave) saveState();
+    }
+
+    /* ============ TAB 1: MINIMUM RATE ============ */
+    function renderMinimumRate() {
+      const takeHome = Math.max(0, state.takeHome);
+      const overhead = Math.max(0, state.overhead);
+      const rawTax = state.taxRate;
+      const clampedTax = Math.min(Math.max(0, rawTax), 60);
+      const taxFactor = 1 - clampedTax / 100;
+      const weeks = Math.max(1, Math.min(52, state.workWeeks || 1));
+      const hoursPerWeek = Math.max(1, Math.min(80, state.billableHours || 1));
+
+      const warn = $("rate-warn");
+      if (rawTax > 60) {
+        warn.textContent = "Tax rate is capped at 60% for calculation safety. Enter your effective combined tax rate (typically 20%–35%).";
+        warn.classList.add("visible");
+      } else {
+        warn.classList.remove("visible");
+      }
+
+      const preTaxProfit = taxFactor > 0 ? takeHome / taxFactor : takeHome;
+      const estTaxes = preTaxProfit - takeHome;
+      const grossRev = preTaxProfit + overhead;
+      const totalBillableHrs = weeks * hoursPerWeek;
+
+      const minRate = totalBillableHrs > 0 ? grossRev / totalBillableHrs : 0;
+      const targetRate = minRate * 1.2;
+      const dayRate = targetRate * 7;
+      const taxPer1000 = grossRev > 0 ? (estTaxes / grossRev) * 1000 : 0;
+      const effTaxPct = grossRev > 0 ? (estTaxes / grossRev) * 100 : 0;
+
+      computedRates.minRate = minRate;
+      computedRates.targetRate = targetRate;
+
+      $("out-min-rate").innerHTML = `${fmtCurrency(Math.ceil(minRate))}<span class="metric-unit">/hr</span>`;
+      $("out-target-rate").textContent = `${fmtCurrency(Math.ceil(targetRate))}/hr`;
+      $("out-day-rate").textContent = fmtCurrency(Math.round(dayRate));
+      $("out-gross-rev").textContent = fmtCurrency(Math.round(grossRev));
+      $("out-billable-yr").textContent = `${totalBillableHrs.toLocaleString("en-US")} billable hrs/yr`;
+      $("out-tax-per-1000").textContent = fmtCurrency(Math.round(taxPer1000));
+      $("out-eff-tax-label").textContent = `${effTaxPct.toFixed(1)}% effective on gross`;
+
+      const pctTakeHome = grossRev > 0 ? (takeHome / grossRev) * 100 : 0;
+      const pctTax = grossRev > 0 ? (estTaxes / grossRev) * 100 : 0;
+      const pctOverhead = grossRev > 0 ? (overhead / grossRev) * 100 : 0;
+
+      $("bar-takehome").style.width = `${pctTakeHome.toFixed(1)}%`;
+      $("bar-tax").style.width = `${pctTax.toFixed(1)}%`;
+      $("bar-overhead").style.width = `${pctOverhead.toFixed(1)}%`;
+
+      $("leg-takehome").textContent = `${fmtCurrency(Math.round(takeHome))} (${pctTakeHome.toFixed(0)}%)`;
+      $("leg-tax").textContent = `${fmtCurrency(Math.round(estTaxes))} (${pctTax.toFixed(0)}%)`;
+      $("leg-overhead").textContent = `${fmtCurrency(Math.round(overhead))} (${pctOverhead.toFixed(0)}%)`;
+    }
+
+    /* ============ TAB 2: PROJECT QUOTE BUILDER ============ */
+    function getQuoteNumbers() {
+      const hours = Math.max(0, state.quoteHours);
+      const rate = Math.max(0, state.quoteRate);
+      const expenses = Math.max(0, state.quoteExpenses);
+      const bufferPct = Math.max(0, state.quoteBuffer);
+      const rushPct = Math.max(0, state.quoteRush);
+
+      const baseLabor = hours * rate;
+      const bufferedLabor = baseLabor * (1 + bufferPct / 100);
+      const rushFee = bufferedLabor * (rushPct / 100);
+      const standard = Math.round(bufferedLabor + rushFee + expenses);
+      const essential = Math.round(standard * 0.8);
+      const priority = Math.round(standard * 1.35);
+
+      return { hours, rate, expenses, bufferPct, rushPct, baseLabor, bufferedLabor, rushFee, essential, standard, priority };
+    }
+
+    function setActiveTier(tierKey, shouldSave = true) {
+      const valid = ["essential", "standard", "priority"].includes(tierKey) ? tierKey : "standard";
+      state.selectedTier = valid;
+      document.querySelectorAll(".tier-card").forEach((card) => {
+        card.classList.toggle("selected", card.dataset.tier === valid);
+      });
+      renderQuoteBuilder();
+      if (shouldSave) saveState();
+    }
+
+    function buildClientSummary(q) {
+      const title = (state.projectTitle || "").trim() || "Project Proposal";
+      const tierLabels = {
+        essential: "Essential (Core Scope)",
+        standard: "Standard (Recommended)",
+        priority: "Priority (Expedited)"
+      };
+      const chosenPrice = q[state.selectedTier] || q.standard;
+      const deposit = Math.round(chosenPrice / 2);
+      const balance = chosenPrice - deposit;
+
+      const lines = [
+        `${title} — Pricing Estimate`,
+        `Prepared with ${SITE_CONFIG.brandName}`,
+        ``,
+        `Selected Option: ${tierLabels[state.selectedTier]} — ${fmtCurrency(chosenPrice)}`,
+        `Payment Terms: 50% deposit (${fmtCurrency(deposit)}) to reserve, 50% (${fmtCurrency(balance)}) upon delivery.`,
+        ``,
+        `All Available Options:`,
+        `• Essential (core scope, 1 revision round): ${fmtCurrency(q.essential)}`,
+        `• Standard (full scope, 2 revision rounds): ${fmtCurrency(q.standard)}`,
+        `• Priority (expedited lane, extra revisions): ${fmtCurrency(q.priority)}`,
+        ``
+      ];
+
+      if (q.expenses > 0) {
+        lines.push(`Includes ${fmtCurrency(Math.round(q.expenses))} in estimated direct project expenses/materials.`);
+      }
+      if (q.rushPct > 0) {
+        lines.push(`Standard & Priority tiers include a ${q.rushPct}% expedited turnaround adjustment.`);
+      }
+      lines.push(`Scope changes outside the agreed deliverables are quoted separately prior to work.`);
+      return lines.join("\n");
+    }
+
+    function renderQuoteBuilder() {
+      const q = getQuoteNumbers();
+      const deposit = Math.round(q.standard / 2);
+      const balance = q.standard - deposit;
+
+      $("out-quote-total").textContent = fmtCurrency(q.standard);
+      $("out-quote-deposit").textContent = fmtCurrency(deposit);
+      $("out-quote-balance").textContent = `Deposit / ${fmtCurrency(balance)} final balance`;
+
+      $("out-tier-essential").textContent = fmtCurrency(q.essential);
+      $("out-tier-standard").textContent = fmtCurrency(q.standard);
+      $("out-tier-priority").textContent = fmtCurrency(q.priority);
+
+      $("quote-summary-preview").textContent = buildClientSummary(q);
+    }
+
+    /* ============ TAB 3: RATE-INCREASE CALCULATOR ============ */
+    function renderRateIncrease() {
+      const currentRate = Math.max(0, state.incRate);
+      const monthlyHours = Math.max(1, state.incHours || 1);
+      const pct = Math.max(0, state.incPct);
+
+      const newRate = currentRate * (1 + pct / 100);
+      const currentAnnual = currentRate * monthlyHours * 12;
+      const newAnnual = newRate * monthlyHours * 12;
+      const extraAnnual = newAnnual - currentAnnual;
+
+      const breakEvenLossPct = newRate > 0 ? (1 - currentRate / newRate) * 100 : 0;
+      const hoursNeeded = newRate > 0 ? monthlyHours * (currentRate / newRate) : monthlyHours;
+      const hoursFreedMo = Math.max(0, monthlyHours - hoursNeeded);
+      const hoursFreedYr = hoursFreedMo * 12;
+
+      $("out-inc-new-rate").innerHTML = `${fmtCurrency(newRate, newRate % 1 === 0 ? 0 : 2)}<span class="metric-unit">/hr</span>`;
+      $("out-inc-extra-yr").textContent = `+${fmtCurrency(Math.round(extraAnnual))}`;
+      $("out-inc-breakeven").textContent = `${breakEvenLossPct.toFixed(1)}%`;
+      $("out-inc-freed-mo").textContent = `${hoursFreedMo.toFixed(1)} hrs/mo`;
+      $("out-inc-freed-yr").textContent = `${Math.round(hoursFreedYr)} hrs freed per year`;
+      $("out-inc-new-yr").textContent = fmtCurrency(Math.round(newAnnual));
+      $("out-inc-cur-yr").textContent = `Up from ${fmtCurrency(Math.round(currentAnnual))}/yr`;
+
+      const neededPct = monthlyHours > 0 ? (hoursNeeded / monthlyHours) * 100 : 100;
+      const freedPct = Math.max(0, 100 - neededPct);
+
+      $("out-inc-hours-ratio").textContent = `${hoursNeeded.toFixed(1)} of ${monthlyHours} hrs`;
+      $("bar-hours-needed").style.width = `${neededPct.toFixed(1)}%`;
+      $("bar-hours-freed").style.width = `${freedPct.toFixed(1)}%`;
+      $("leg-hours-needed").textContent = `${hoursNeeded.toFixed(1)} hrs/mo`;
+      $("leg-hours-freed").textContent = `${hoursFreedMo.toFixed(1)} hrs/mo`;
+
+      $("inc-insight").innerHTML = `At <strong>${fmtCurrency(newRate, newRate % 1 === 0 ? 0 : 2)}/hr</strong> (+${pct}%), you can lose up to <strong>${breakEvenLossPct.toFixed(1)}%</strong> of your billable hours and still earn <strong>${fmtCurrency(Math.round(currentAnnual))}/yr</strong> — reclaiming <strong>${Math.round(hoursFreedYr)} hours/year</strong>.`;
+    }
+
+    function renderAll() {
+      renderMinimumRate();
+      renderQuoteBuilder();
+      renderRateIncrease();
+    }
+
+    function flashSaveStatus(msg = "Saved locally") {
+      const el = $("save-status");
+      if (el) el.textContent = msg;
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          ok ? resolve() : reject(new Error("Copy failed"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function bindEvents() {
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Tab 1 inputs
+      const rateBindings = [
+        ["rate-takehome", "takeHome"],
+        ["rate-tax", "taxRate"],
+        ["rate-overhead", "overhead"],
+        ["rate-weeks", "workWeeks"],
+        ["rate-hours", "billableHours"]
+      ];
+      rateBindings.forEach(([id, key]) => {
+        $(id).addEventListener("input", () => {
+          state[key] = numVal(id, 0);
+          renderMinimumRate();
+          saveState();
+          flashSaveStatus();
+        });
+      });
+
+      // Jump from Tab 1 to Tab 2 with Target Rate
+      $("jump-to-quote-btn").addEventListener("click", () => {
+        const rounded = Math.ceil(computedRates.targetRate);
+        if (rounded > 0) {
+          state.quoteRate = rounded;
+          $("quote-rate").value = rounded;
+        }
+        renderQuoteBuilder();
+        saveState();
+        switchTab("quote");
+      });
+
+      // Tab 2 inputs
+      $("quote-title").addEventListener("input", (e) => {
+        state.projectTitle = e.target.value;
+        renderQuoteBuilder();
+        saveState();
+      });
+
+      const quoteBindings = [
+        ["quote-hours", "quoteHours"],
+        ["quote-rate", "quoteRate"],
+        ["quote-expenses", "quoteExpenses"],
+        ["quote-buffer", "quoteBuffer"],
+        ["quote-rush", "quoteRush"]
+      ];
+      quoteBindings.forEach(([id, key]) => {
+        $(id).addEventListener("input", () => {
+          state[key] = numVal(id, 0);
+          renderQuoteBuilder();
+          saveState();
+          flashSaveStatus();
+        });
+      });
+
+      $("use-min-rate-btn").addEventListener("click", () => {
+        const val = Math.ceil(computedRates.minRate);
+        state.quoteRate = val;
+        $("quote-rate").value = val;
+        renderQuoteBuilder();
+        saveState();
+      });
+
+      $("use-target-rate-btn").addEventListener("click", () => {
+        const val = Math.ceil(computedRates.targetRate);
+        state.quoteRate = val;
+        $("quote-rate").value = val;
+        renderQuoteBuilder();
+        saveState();
+      });
+
+      document.querySelectorAll(".tier-card").forEach((card) => {
+        card.addEventListener("click", () => setActiveTier(card.dataset.tier));
+      });
+
+      $("copy-summary-btn").addEventListener("click", () => {
+        const btn = $("copy-summary-btn");
+        const text = $("quote-summary-preview").textContent;
+        copyTextToClipboard(text)
+          .then(() => {
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = "Copy Client-Ready Summary";
+            }, 1800);
+          })
+          .catch(() => {
+            btn.textContent = "Select text to copy";
+            setTimeout(() => {
+              btn.textContent = "Copy Client-Ready Summary";
+            }, 2200);
+          });
+      });
+
+      // Tab 3 inputs
+      const incBindings = [
+        ["inc-rate", "incRate"],
+        ["inc-hours", "incHours"],
+        ["inc-pct", "incPct"]
+      ];
+      incBindings.forEach(([id, key]) => {
+        $(id).addEventListener("input", () => {
+          state[key] = numVal(id, 0);
+          renderRateIncrease();
+          saveState();
+          flashSaveStatus();
+        });
+      });
+
+      document.querySelectorAll("[data-inc-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = parseFloat(btn.dataset.incPreset);
+          state.incPct = val;
+          $("inc-pct").value = val;
+          renderRateIncrease();
+          saveState();
+        });
+      });
+
+      // Reset Defaults
+      $("reset-btn").addEventListener("click", () => {
+        const currentTab = state.activeTab;
+        state = { ...DEFAULTS, activeTab: currentTab };
+        try {
+          window.localStorage.removeItem(SITE_CONFIG.storageKey);
+        } catch (err) {
+          // ignore
+        }
+        syncInputsFromState();
+        renderAll();
+        flashSaveStatus("Defaults restored");
+        setTimeout(() => flashSaveStatus("Saved locally"), 1800);
+      });
+
+      // Placeholder newsletter form
+      $("newsletter-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const emailInput = $("newsletter-email");
+        const msg = $("newsletter-msg");
+        const email = emailInput.value.trim();
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          msg.textContent = "Please enter a valid email address.";
+          msg.classList.add("visible");
+          return;
+        }
+
+        if (SITE_CONFIG.newsletterActionUrl) {
+          // Ready to submit to live Beehiiv/Substack endpoint once configured
+          e.target.action = SITE_CONFIG.newsletterActionUrl;
+          e.target.submit();
+          return;
+        }
+
+        msg.textContent = `Thanks! "${email}" is noted in this preview. Weekly dispatches will go live as soon as the mailing list link is connected.`;
+        msg.classList.add("visible");
+        emailInput.value = "";
+      });
+    }
+
+    // Initialize
+    loadState();
+    applyBrandConfig();
+    syncInputsFromState();
+    renderAll();
+    bindEvents();
+  </script>
+</body>
+</html>
